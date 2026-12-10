@@ -2547,6 +2547,13 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
   ok("linktree-bar: disabling showSubscribe hides Subscribe pill while keeping Share button",
     hiddenSubBio.indexOf('data-action="open-subscribe-modal"') === -1 &&
     hiddenSubBio.indexOf('data-action="open-share-modal"') !== -1);
+
+  // Guard all textfields (.input, .textarea, email inputs) against extension background-repeat tiling (e.g. TempMail)
+  const freshCssAfterInputFix = fs.readFileSync(path.join(ROOT, "assets/css/app.css"), "utf8");
+  ok("textfield: .input rules avoid background shorthand !important so extension icons never tile",
+    !/\.input,\s*\.textarea\s*\{[^}]*\bbackground:\s*#fff\s*!important/.test(freshCssAfterInputFix) &&
+    /\.input,\s*\.textarea\s*\{[^}]*background-repeat:\s*no-repeat\s*!important/.test(freshCssAfterInputFix) &&
+    freshCssAfterInputFix.indexOf("input[type=\"email\"]") !== -1);
 })();
 
 /* ---- report ----------------------------------------------------------- */

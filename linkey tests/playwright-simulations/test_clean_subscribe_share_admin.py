@@ -101,9 +101,17 @@ def main():
             pc_share = page.locator('.bio-top-bar--desktop [data-action="open-share-modal"]')
             assert pc_sub.is_visible() and pc_share.is_visible(), "Desktop preview top bar buttons not visible"
 
-            # Open Subscribe Modal from Desktop Preview -> subscribe a fan -> check Audience updates!
+            # Open Subscribe Modal from Desktop Preview -> verify textfield anti-tiling + subscribe a fan
             pc_sub.click()
             page.wait_for_selector("#f-sub-email", timeout=5000)
+            tf_check = page.evaluate("""() => {
+              const el = document.getElementById('f-sub-email');
+              el.style.backgroundImage = 'url("data:image/svg+xml,<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"24\\" height=\\"24\\"><rect width=\\"24\\" height=\\"24\\" fill=\\"green\\"/></svg>")';
+              const cs = getComputedStyle(el);
+              return { bgRepeat: cs.backgroundRepeat, bgPos: cs.backgroundPosition, padRight: cs.paddingRight };
+            }""")
+            assert tf_check["bgRepeat"] == "no-repeat", f"Email textfield tiled icon! {tf_check}"
+            assert tf_check["padRight"] == "38px", f"Expected right padding clearance on email input: {tf_check}"
             page.fill("#f-sub-email", "e2e.fan@example.com")
             page.fill("#f-sub-name", "E2E Fan")
             page.locator('.lt-sub-submit').click()
