@@ -2443,6 +2443,33 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
     fullCss.indexOf(".desktop-grid__socials svg") !== -1 &&
     fullCss.indexOf("width: 21px !important;") !== -1 &&
     fullCss.indexOf(".desktop-grid-card__bottom .desktop-grid-card__icon svg") !== -1);
+
+  // 21. Custom per-user browser tab favicon: validation, sync, UI, SPA & SSR
+  eq("favicon: safeFavicon accepts https URL", L.safeFavicon("https://example.com/icon.png"), "https://example.com/icon.png");
+  eq("favicon: safeFavicon accepts local webp/png/ico asset", L.safeFavicon("assets/images/showcase/sample-billieeilish-avatar.webp"), "assets/images/showcase/sample-billieeilish-avatar.webp");
+  eq("favicon: safeFavicon accepts raster data URI", L.safeFavicon("data:image/png;base64,iVBORw0KGgo="), "data:image/png;base64,iVBORw0KGgo=");
+  eq("favicon: safeFavicon blocks SVG XSS data URI and javascript:", L.safeFavicon("data:image/svg+xml;base64,PHN2Zz4=") + L.safeFavicon("javascript:alert(1)") + L.safeFavicon("http://insecure.example/a.png"), "");
+
+  const favStore = freshStore();
+  favStore.signUp({ name: "Varsha", email: "varsha.fav@example.com", handle: "varshafav" });
+  favStore.state.auth.onboarded = true;
+  favStore.updateSettings({ favicon: "https://example.com/custom-fav.png" });
+  const favSnap = favStore.cloudSnapshot();
+  eq("favicon: cloudSnapshot preserves settings.favicon", favSnap.data.settings.favicon, "https://example.com/custom-fav.png");
+  const favPub = L.publicView(favSnap);
+  eq("favicon: publicView exposes creator favicon", favPub.favicon, "https://example.com/custom-fav.png");
+
+  ok("favicon: pages.js Settings UI exposes custom favicon input, upload, and profile-photo shortcut",
+    pagesSrc.indexOf('id="f-setting-favicon"') !== -1 &&
+    pagesSrc.indexOf('data-action="use-avatar-favicon"') !== -1 &&
+    pagesSrc.indexOf('data-setting-favicon-upload') !== -1);
+  ok("favicon: app.js swaps link[rel=icon] via setFavicon inside applyBioMeta & restores default",
+    /function setFavicon\(href\)/.test(appSrc) &&
+    /setFavicon\(safeFav/.test(appSrc));
+  const uHandlerSrc = fs.readFileSync(path.join(ROOT, "api/u.js"), "utf8");
+  ok("favicon: api/u.js injects custom SSR <link rel=icon> tags when creatorFavicon is set",
+    uHandlerSrc.indexOf("creatorFavicon") !== -1 &&
+    uHandlerSrc.indexOf("faviconTags") !== -1);
 })();
 
 /* ---- report ----------------------------------------------------------- */
