@@ -2624,6 +2624,13 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
     adminHtml.indexOf("Kai Tanaka") === -1 &&
     adminHtml.indexOf("No creator revenue recorded yet") !== -1 &&
     adminHtml.indexOf("No creator activity recorded yet") !== -1);
+
+  // Settings favicon Upload icon <label class="btn ..."> stays aligned with Use profile photo <button>
+  const cssAfterFaviconAlign = fs.readFileSync(path.join(ROOT, "assets/css/app.css"), "utf8");
+  ok("favicon-ui: .field label skips .btn and enforces margin:0 + text-transform:none for label.btn",
+    cssAfterFaviconAlign.indexOf(".field label:not(.btn):not(.file-upload-btn)") !== -1 &&
+    /\.field label\.btn\s*\{[^}]*margin:\s*0\s*!important/.test(cssAfterFaviconAlign) &&
+    /\.field label\.btn\s*\{[^}]*text-transform:\s*none\s*!important/.test(cssAfterFaviconAlign));
 })();
 
 /* ---- report ----------------------------------------------------------- */
