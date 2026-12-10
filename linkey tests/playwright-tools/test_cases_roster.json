@@ -1,0 +1,105 @@
+[
+  {
+    "kind": "link",
+    "title": "Standard Web Link",
+    "url": "https://github.com/VinaySuthar113/linkey",
+    "note": "Source code repository"
+  },
+  {
+    "kind": "social",
+    "platform": "instagram",
+    "title": "Instagram",
+    "url": "https://instagram.com/vinaysuthar",
+    "note": "Visual portfolio & reels"
+  },
+  {
+    "kind": "social",
+    "platform": "whatsapp",
+    "title": "WhatsApp Chat",
+    "url": "https://wa.me/919920063740",
+    "note": "Direct instant chat"
+  },
+  {
+    "kind": "social",
+    "platform": "tiktok",
+    "title": "TikTok Profile",
+    "url": "https://tiktok.com/@creator",
+    "note": "Short videos"
+  },
+  {
+    "kind": "video",
+    "platform": "youtube",
+    "title": "YouTube Video Showcase",
+    "url": "https://youtube.com/watch?v=dQw4w9WgXcQ",
+    "thumbnail": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600",
+    "note": "Watch latest motion reel"
+  },
+  {
+    "kind": "video",
+    "platform": "spotify",
+    "title": "Spotify Track",
+    "url": "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+    "note": "Listen on Spotify"
+  },
+  {
+    "kind": "product",
+    "title": "Digital Font Bundle",
+    "url": "https://shop.linkey.app/vintage",
+    "price": 24,
+    "currency": "USD",
+    "thumbnail": "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600",
+    "note": "OTF & TTF formats included"
+  },
+  {
+    "kind": "tip",
+    "title": "Buy Me a Coffee",
+    "url": "https://buymeacoffee.com/vinaysuthar",
+    "bmac": "https://buymeacoffee.com/vinaysuthar",
+    "paypal": "vinaysuthar",
+    "upi": "vinaysuthar@oksbi",
+    "message": "Support with a coffee!",
+    "note": "0% fee peer-to-peer tip"
+  },
+  {
+    "kind": "vcard",
+    "title": "Save Contact Card (.vcf)",
+    "contactName": "Vinay Suthar",
+    "contactTitle": "Lead UI/UX Designer & Builder",
+    "contactOrg": "Linkey Studio",
+    "contactPhone": "+91 99200 63740",
+    "contactEmail": "vinaysuthar113@gmail.com",
+    "note": "1-Tap Add to Phone Contacts"
+  },
+  {
+    "kind": "form",
+    "title": "Join VIP Newsletter",
+    "note": "Weekly curated design breakdown"
+  },
+  {
+    "kind": "event",
+    "title": "Live Product AMA",
+    "url": "https://meet.google.com/abc-defg-hij",
+    "date": "2026-12-05",
+    "time": "18:00",
+    "note": "Dec 5, 2026 · 6:00 PM IST"
+  },
+  {
+    "kind": "text",
+    "title": "About Our Studio",
+    "note": "Handcrafting fast, accessible, and tactile web apps."
+  },
+  {
+    "kind": "header",
+    "title": "Special Releases & Drops",
+    "note": "Section header"
+  },
+  {
+    "kind": "link",
+    "title": "Password Locked Vault",
+    "url": "https://secret.linkey.app",
+    "locked": true,
+    "lockType": "password",
+    "lockCode": "linkey2026",
+    "note": "Protected release"
+  }
+]
