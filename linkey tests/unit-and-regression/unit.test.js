@@ -2381,23 +2381,22 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
     /if \(bioLink && !e\.target\.closest\("\[data-action\]"\)\)/.test(appSrc));
 
   // 17. Hover motion specificity & mobile proportional scale-up rules
-  const cssTail = fs.readFileSync(path.join(ROOT, "assets/css/app.css"), "utf8").slice(-18000);
+  const fullCss = fs.readFileSync(path.join(ROOT, "assets/css/app.css"), "utf8");
   ok("hover-motion: high-specificity rules override .phone[data-theme] .phone__link:hover for pop/glow/none/shimmer/lift",
-    cssTail.indexOf('.phone[data-theme][data-btn-effect="pop"] .phone__link:hover') !== -1 &&
-    cssTail.indexOf('.phone[data-theme][data-btn-effect="glow"] .phone__link:hover') !== -1 &&
-    cssTail.indexOf('.phone[data-theme][data-btn-effect="none"] .phone__link:hover') !== -1 &&
-    cssTail.indexOf('.bio-page[data-theme][data-btn-effect="pop"] .bio-link:hover') !== -1 &&
-    cssTail.indexOf('.bio-page[data-theme][data-btn-effect="glow"] .bio-link:hover') !== -1);
+    fullCss.indexOf('.phone[data-theme][data-btn-effect="pop"] .phone__link:hover') !== -1 &&
+    fullCss.indexOf('.phone[data-theme][data-btn-effect="glow"] .phone__link:hover') !== -1 &&
+    fullCss.indexOf('.phone[data-theme][data-btn-effect="none"] .phone__link:hover') !== -1 &&
+    fullCss.indexOf('.bio-page[data-theme][data-btn-effect="pop"] .bio-link:hover') !== -1 &&
+    fullCss.indexOf('.bio-page[data-theme][data-btn-effect="glow"] .bio-link:hover') !== -1);
   ok("hover-motion: glow rule uses solid --p-accent halo (never gradient --p-btn-bg)",
-    /data-btn-effect="glow"[\s\S]*box-shadow:\s*0 0 0 2px var\(--p-accent/.test(cssTail));
+    /data-btn-effect="glow"[\s\S]*box-shadow:\s*0 0 0 2px var\(--p-accent/.test(fullCss));
   ok("mobile-scale: max-width 767px scales up avatar, name, bio, socials, and links",
-    cssTail.indexOf("@media (max-width: 767px)") !== -1 &&
-    cssTail.indexOf("width: 112px !important;") !== -1 &&
-    cssTail.indexOf("min-height: 62px !important;") !== -1 &&
-    cssTail.indexOf("font-size: 16px !important;") !== -1);
+    fullCss.indexOf("@media (max-width: 767px)") !== -1 &&
+    fullCss.indexOf("width: 112px !important;") !== -1 &&
+    fullCss.indexOf("min-height: 62px !important;") !== -1 &&
+    fullCss.indexOf("font-size: 16px !important;") !== -1);
 
   // 18. Desktop branding pill contrast & thumbnail scrim clarity
-  const fullCss = fs.readFileSync(path.join(ROOT, "assets/css/app.css"), "utf8");
   ok("branding-pill: overrides .bio-page__foot--desktop a color and opacity cleanly",
     fullCss.indexOf(".bio-page__foot--desktop a.bio-page__branding-pill") !== -1 &&
     fullCss.indexOf(".bio-page__foot--desktop a.bio-page__branding-pill .brand-mark") !== -1);
@@ -2470,6 +2469,84 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
   ok("favicon: api/u.js injects custom SSR <link rel=icon> tags when creatorFavicon is set",
     uHandlerSrc.indexOf("creatorFavicon") !== -1 &&
     uHandlerSrc.indexOf("faviconTags") !== -1);
+
+  // 22. Clean initial workspace (zero fake subscribers/seed items), Linktree Subscribe/Share bar, & strict Super Admin access
+  const cleanInitStore = freshStore();
+  eq("clean-seed: starts with 0 contacts/subscribers", cleanInitStore.state.contacts.length, 0);
+  eq("clean-seed: starts with 0 products", cleanInitStore.state.products.length, 0);
+  eq("clean-seed: starts with 0 notifications", cleanInitStore.state.notifications.length, 0);
+  eq("clean-seed: starts with 0 posts/shortLinks/rules/collections",
+    cleanInitStore.state.posts.length + cleanInitStore.state.shortLinks.length + cleanInitStore.state.rules.length + cleanInitStore.state.collections.length, 0);
+  eq("clean-seed: starts with 0 clicks/views/revenue",
+    cleanInitStore.state.stats.clicks + cleanInitStore.state.stats.views + cleanInitStore.state.stats.revenue, 0);
+  eq("clean-seed: starts with 0 customThemeRequests", cleanInitStore.state.customThemeRequests.length, 0);
+
+  // Legacy seeded storage gets scrubbed on reload
+  const dirtyLocal = memLocal();
+  dirtyLocal.setItem("linkey.state.v1", JSON.stringify({
+    seedVersion: 5,
+    user: { name: "Vinay", handle: "vinaysuthar", email: "vinaysuthar113@gmail.com" },
+    contacts: [{ id: "c1", email: "maya@studio.co", name: "Maya Kapoor" }],
+    products: [{ id: "p1", name: "Vintage Type Pack", price: 24, sales: 38 }],
+    notifications: [{ id: "n1", title: "Payout sent", body: "Maya Kapoor" }],
+    customThemeRequests: [{ id: "req_demo_01", userName: "Aurora" }]
+  }));
+  const scrubbedStore = storeFromLocal(dirtyLocal);
+  eq("clean-seed: legacy Maya subscriber is scrubbed on reload", scrubbedStore.state.contacts.length, 0);
+  eq("clean-seed: legacy demo products scrubbed on reload", scrubbedStore.state.products.length, 0);
+  eq("clean-seed: legacy demo notifications scrubbed on reload", scrubbedStore.state.notifications.length, 0);
+  eq("clean-seed: legacy demo theme request scrubbed on reload", scrubbedStore.state.customThemeRequests.length, 0);
+
+  // Strict Super Admin email check + sidebar-only navigation
+  ok("super-admin: grants access ONLY for vinaysuthar113@gmail.com (case/whitespace safe)",
+    L.isSuperAdminUser({ email: "vinaysuthar113@gmail.com" }) === true &&
+    L.isSuperAdminUser({ email: " VinaySuthar113@GMAIL.COM " }) === true);
+  ok("super-admin: refuses handle/name/role spoofing without exact owner email",
+    L.isSuperAdminUser({ handle: "vinaysuthar", name: "Vinay Suthar", role: "super_admin", isAdmin: true, email: "other@gmail.com" }) === false &&
+    L.isSuperAdminUser({ handle: "username_01", email: "" }) === false);
+
+  const adminSandboxAdmin = { console, Store: cleanInitStore, icon: () => "<svg></svg>", URL };
+  adminSandboxAdmin.window = adminSandboxAdmin;
+  adminSandboxAdmin.globalThis = adminSandboxAdmin;
+  vm.createContext(adminSandboxAdmin);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "assets/js/pages.js"), "utf8"), adminSandboxAdmin, { filename: "assets/js/pages.js" });
+  const sidebarOwner = adminSandboxAdmin.Pages.render("links");
+  ok("super-admin: sidebar exposes Super Admin link for vinaysuthar113@gmail.com",
+    sidebarOwner.indexOf('data-route="admin"') !== -1 && sidebarOwner.indexOf("Super Admin") !== -1);
+
+  const nonAdminStore = freshStore();
+  nonAdminStore.signUp({ name: "Vinay Clone", email: "clone@gmail.com", handle: "vinay.clone" });
+  nonAdminStore.state.auth.onboarded = true;
+  const adminSandboxOther = { console, Store: nonAdminStore, icon: () => "<svg></svg>", URL };
+  adminSandboxOther.window = adminSandboxOther;
+  adminSandboxOther.globalThis = adminSandboxOther;
+  vm.createContext(adminSandboxOther);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "assets/js/pages.js"), "utf8"), adminSandboxOther, { filename: "assets/js/pages.js" });
+  const sidebarOther = adminSandboxOther.Pages.render("links");
+  ok("super-admin: sidebar hides Super Admin link for non-owner email",
+    sidebarOther.indexOf('data-route="admin"') === -1);
+  ok("super-admin: adminPage denies non-owner email and mobile-more omits Super Admin",
+    adminSandboxOther.Pages.render("admin").indexOf("Access Restricted") !== -1 &&
+    appSrc.indexOf('data-nav="admin"') === -1);
+
+  // Linktree-inspired Subscribe & Share top bar in phone preview, desktop preview & bio page
+  const phonePreviewHtml = adminSandboxOther.Pages.phoneMarkup();
+  const desktopPreviewHtml = adminSandboxOther.Pages.desktopMarkup({ wide: true });
+  const publicBioHtml = adminSandboxOther.Pages.bioPage();
+  ok("linktree-bar: phone preview has Subscribe and Share buttons",
+    phonePreviewHtml.indexOf('data-action="open-subscribe-modal"') !== -1 &&
+    phonePreviewHtml.indexOf('data-action="open-share-modal"') !== -1);
+  ok("linktree-bar: desktop preview has Subscribe and Share buttons",
+    desktopPreviewHtml.indexOf('data-action="open-subscribe-modal"') !== -1 &&
+    desktopPreviewHtml.indexOf('data-action="open-share-modal"') !== -1);
+  ok("linktree-bar: public bioPage has Subscribe and Share buttons on mobile & desktop",
+    publicBioHtml.split('data-action="open-subscribe-modal"').length >= 3 &&
+    publicBioHtml.split('data-action="open-share-modal"').length >= 3);
+  nonAdminStore.updateSettings({ showSubscribe: false });
+  const hiddenSubBio = adminSandboxOther.Pages.bioPage();
+  ok("linktree-bar: disabling showSubscribe hides Subscribe pill while keeping Share button",
+    hiddenSubBio.indexOf('data-action="open-subscribe-modal"') === -1 &&
+    hiddenSubBio.indexOf('data-action="open-share-modal"') !== -1);
 })();
 
 /* ---- report ----------------------------------------------------------- */
