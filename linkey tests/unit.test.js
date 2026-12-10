@@ -2631,6 +2631,63 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
     cssAfterFaviconAlign.indexOf(".field label:not(.btn):not(.file-upload-btn)") !== -1 &&
     /\.field label\.btn\s*\{[^}]*margin:\s*0\s*!important/.test(cssAfterFaviconAlign) &&
     /\.field label\.btn\s*\{[^}]*text-transform:\s*none\s*!important/.test(cssAfterFaviconAlign));
+
+  // Background textures (12) and atmospheric depths (8): store persistence, UI swatches, previews, bio & CSS rules
+  const texStore = freshStore();
+  texStore.signUp({ name: "Depth Creator", email: "depth@example.com", handle: "depthcreator" });
+  texStore.state.auth.onboarded = true;
+  ok("bg-textures-depths: Store exposes 12 BG_TEXTURES and 8 BG_DEPTHS",
+    Array.isArray(texStore.BG_TEXTURES) && texStore.BG_TEXTURES.length === 12 &&
+    Array.isArray(texStore.BG_DEPTHS) && texStore.BG_DEPTHS.length === 8);
+
+  texStore.setStyle({ bgTexture: "terrazzo", bgDepth: "aura" });
+  eq("bg-textures-depths: styleVars preserves bgTexture", texStore.style().bgTexture, "terrazzo");
+  eq("bg-textures-depths: styleVars preserves bgDepth", texStore.style().bgDepth, "aura");
+
+  const savedCt = texStore.saveCustomTheme("Terrazzo Aura", texStore.style());
+  ok("bg-textures-depths: saveCustomTheme preserves bgTexture and bgDepth",
+    savedCt && savedCt.ok && savedCt.theme &&
+    savedCt.theme.style.bgTexture === "terrazzo" &&
+    savedCt.theme.style.bgDepth === "aura");
+
+  texStore.setTheme("bubblegum");
+  ok("bg-textures-depths: setTheme clears bgDepth alongside bgTexture",
+    !texStore.state.profile.bgTexture && !texStore.state.profile.bgDepth);
+
+  texStore.applyCustomTheme(savedCt.theme.id);
+  eq("bg-textures-depths: applyCustomTheme restores bgTexture", texStore.style().bgTexture, "terrazzo");
+  eq("bg-textures-depths: applyCustomTheme restores bgDepth", texStore.style().bgDepth, "aura");
+
+  texStore.state.ui.customizeTab = "wallpaper";
+  const texSandbox = { console, Store: texStore, URL };
+  texSandbox.window = texSandbox;
+  texSandbox.globalThis = texSandbox;
+  vm.createContext(texSandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "assets/js/icons.js"), "utf8"), texSandbox, { filename: "assets/js/icons.js" });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "assets/js/pages.js"), "utf8"), texSandbox, { filename: "assets/js/pages.js" });
+
+  const custHtml = texSandbox.Pages.render("customize");
+  ok("bg-textures-depths: Customize Wallpaper renders all 12 texture cards and 8 depth cards",
+    texStore.BG_TEXTURES.every((t) => custHtml.indexOf('data-texture="' + t.id + '"') !== -1) &&
+    texStore.BG_DEPTHS.every((d) => custHtml.indexOf('data-depth="' + d.id + '"') !== -1));
+
+  const texPhone = texSandbox.Pages.phoneMarkup();
+  const texDesk = texSandbox.Pages.desktopMarkup({ wide: true });
+  const texBio = texSandbox.Pages.bioPage();
+  ok("bg-textures-depths: Phone, PC Preview, and public bioPage render data-bg-texture, data-bg-depth, and depth layers",
+    texPhone.indexOf('data-bg-texture="terrazzo"') !== -1 &&
+    texPhone.indexOf('data-bg-depth="aura"') !== -1 &&
+    texPhone.indexOf("phone__depth-layer") !== -1 &&
+    texDesk.indexOf('data-bg-texture="terrazzo"') !== -1 &&
+    texDesk.indexOf('data-bg-depth="aura"') !== -1 &&
+    texDesk.indexOf("desktop-preview__depth-layer") !== -1 &&
+    texBio.indexOf('data-bg-texture="terrazzo"') !== -1 &&
+    texBio.indexOf('data-bg-depth="aura"') !== -1 &&
+    texBio.indexOf("bio-page__depth-layer") !== -1);
+
+  ok("bg-textures-depths: CSS defines overlay rules for every non-none texture and depth",
+    texStore.BG_TEXTURES.filter((t) => t.id !== "none").every((t) => cssAfterFaviconAlign.indexOf('[data-bg-texture="' + t.id + '"]') !== -1) &&
+    texStore.BG_DEPTHS.filter((d) => d.id !== "none").every((d) => cssAfterFaviconAlign.indexOf('[data-bg-depth="' + d.id + '"]') !== -1));
 })();
 
 /* ---- report ----------------------------------------------------------- */
