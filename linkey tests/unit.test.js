@@ -1026,7 +1026,7 @@ ok("insight: both exports share one CSV writer", /function downloadCsv/.test(app
    leaves your browser" claim would be wrong now that pages sync to Supabase. */
 const legalSrc = fs.readFileSync(path.join(ROOT, "legal.html"), "utf8");
 ok("legal: no bracketed placeholders are left", !/\[[A-Z][^\]]*\]/.test(legalSrc));
-ok("legal: there is a real contact address", legalSrc.indexOf("vinaysuthar113@gmail.com") !== -1);
+ok("legal: there is a real contact address", legalSrc.indexOf("linkeyapp.dev@gmail.com") !== -1);
 ok("legal: the privacy section admits the server copy", /also stored in our database/.test(legalSrc));
 ok("legal: it no longer claims nothing is transmitted", legalSrc.indexOf("not transmitted to a server") === -1);
 ok("legal: deletion points at the real control", legalSrc.indexOf("[PRIVACY EMAIL]") === -1 && /Delete account/.test(legalSrc));
@@ -2688,6 +2688,16 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
   ok("bg-textures-depths: CSS defines overlay rules for every non-none texture and depth",
     texStore.BG_TEXTURES.filter((t) => t.id !== "none").every((t) => cssAfterFaviconAlign.indexOf('[data-bg-texture="' + t.id + '"]') !== -1) &&
     texStore.BG_DEPTHS.filter((d) => d.id !== "none").every((d) => cssAfterFaviconAlign.indexOf('[data-bg-depth="' + d.id + '"]') !== -1));
+
+  // legal.html uses linkeyapp.dev@gmail.com (not personal mail) and overrides body height/overflow so scrolling works
+  const legalHtml = fs.readFileSync(path.join(ROOT, "legal.html"), "utf8");
+  ok("legal: privacy/terms/dmca use linkeyapp.dev@gmail.com with zero personal vinaysuthar113@gmail.com",
+    legalHtml.indexOf("vinaysuthar113@gmail.com") === -1 &&
+    legalHtml.split("linkeyapp.dev@gmail.com").length >= 5);
+  ok("legal: restores document scrolling and height:auto over app.css shell lock",
+    /html\s*\{[^}]*overflow:\s*visible\s*!important/.test(legalHtml) &&
+    /body\s*\{[^}]*height:\s*auto\s*!important/.test(legalHtml) &&
+    /body\s*\{[^}]*overflow-y:\s*visible\s*!important/.test(legalHtml));
 })();
 
 /* ---- report ----------------------------------------------------------- */
