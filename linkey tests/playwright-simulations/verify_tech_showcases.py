@@ -10,6 +10,12 @@ HANDLES = [
     "sample-uravgconsumer",
     "sample-mattwolfe",
     "sample-networkchuck",
+    "sample-sonnysangha",
+    "sample-striver",
+    "sample-philipplackner",
+    "sample-linustech",
+    "sample-waveform",
+    "sample-beebom",
 ]
 
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -30,12 +36,12 @@ try:
         for h in HANDLES:
             page.goto(f"http://127.0.0.1:{port}/#/u/{h}", wait_until="networkidle")
             page.wait_for_selector(".bio-page__desktop-view", timeout=8000)
-            page.wait_for_timeout(200)
+            page.wait_for_timeout(150)
             broken = page.evaluate("""() => Array.from(document.querySelectorAll('.bio-page img')).filter(i => i.offsetParent !== null && i.naturalWidth === 0).map(i => i.src)""")
             assert len(broken) == 0, f"{h} broken images: {broken}"
             assert page.locator('.bio-page__desktop-view [data-action="open-subscribe-modal"]').is_visible()
             assert page.locator('.bio-page__desktop-view [data-action="open-share-modal"]').is_visible()
-            if h in ("sample-hemantpandey", "sample-naysy", "sample-uravgconsumer"):
+            if h in ("sample-sonnysangha", "sample-striver", "sample-linustech"):
                 page.screenshot(path=os.path.join(OUT, f"verify_{h}.png"))
         assert len(errors) == 0, f"Page errors: {errors}"
         print("TECH_SHOWCASE_VERIFIED:", len(HANDLES))

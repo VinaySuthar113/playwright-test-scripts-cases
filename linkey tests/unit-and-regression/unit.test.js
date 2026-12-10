@@ -2296,12 +2296,16 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
 
   // 13. Extracted Linktree-to-Linkey Creator Showcases
   const Showcase = require(path.join(ROOT, "assets/js/showcase.js"));
-  ok("showcase: exports 12 curated creators", Array.isArray(Showcase.creators) && Showcase.creators.length === 12);
+  ok("showcase: exports 18 curated creators", Array.isArray(Showcase.creators) && Showcase.creators.length === 18);
   const scStore = freshStore();
   eq("showcase: sample-billieeilish handle reserved", scStore.handleIssue("sample-billieeilish", ""), "That username is reserved.");
   ok("showcase: tech creator showcase handles reserved",
-    ["sample-hemantpandey", "sample-techie007", "sample-naysy", "sample-uravgconsumer", "sample-mattwolfe", "sample-networkchuck"]
-      .every((h) => scStore.handleIssue(h, "") === "That username is reserved."));
+    [
+      "sample-hemantpandey", "sample-techie007", "sample-naysy",
+      "sample-uravgconsumer", "sample-mattwolfe", "sample-networkchuck",
+      "sample-sonnysangha", "sample-striver", "sample-philipplackner",
+      "sample-linustech", "sample-waveform", "sample-beebom"
+    ].every((h) => scStore.handleIssue(h, "") === "That username is reserved."));
   const scSandbox = { console, Store: scStore, LINKEY_SHOWCASE: Showcase, icon: () => "<svg></svg>", URL };
   scSandbox.window = scSandbox;
   scSandbox.globalThis = scSandbox;
@@ -2417,7 +2421,7 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
     (c.shopItems || []).forEach((it) => { if (it.image) allShowcaseImgs.push(it.image); });
   });
   ok("fast-img: all showcase creator images are local optimized WebP files that exist on disk",
-    allShowcaseImgs.length === 60 &&
+    allShowcaseImgs.length === 81 &&
     allShowcaseImgs.every((rel) => /^assets\/images\/showcase\/[a-z0-9-]+\.webp$/i.test(rel) && fs.existsSync(path.join(ROOT, rel))));
 
   eq("fast-img: local assets pass through fastImageUrl untouched", L.fastImageUrl("assets/images/showcase/sample-billieeilish-avatar.webp"), "assets/images/showcase/sample-billieeilish-avatar.webp");
