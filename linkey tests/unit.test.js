@@ -1193,6 +1193,46 @@ const stale = cloudSandboxWith({ supabaseUrl: "https://demo.supabase.co", supaba
 const expired = await stale.Cloud.ready();
 eq("pkce: an expired link is explained", expired.error, "That sign-in link expired. Please try again.");
 
+/* magic-link fixes: implicit #access_token, stale session clearing on failure, create_user=false on login */
+let otpCreateUserSeen = null;
+const otpMock = cloudSandboxWith(
+  { supabaseUrl: "https://demo.supabase.co", supabaseAnonKey: "k" },
+  {
+    search: "?code=expired_code_12345",
+    fetch: async (url, opts) => {
+      if (String(url).indexOf("/auth/v1/otp") !== -1) {
+        otpCreateUserSeen = JSON.parse(opts.body).create_user;
+        return { ok: true, status: 200, text: async () => "{}" };
+      }
+      return { ok: false, status: 404, text: async () => "{}" };
+    }
+  }
+);
+await otpMock.Cloud.sendEmailLink("second@example.com", { createUser: false });
+eq("magic-link: login sendEmailLink sends create_user=false", otpCreateUserSeen, false);
+otpMock.Cloud._internals.writeJSON(otpMock.Cloud._internals.VERIFIER, null);
+otpMock.Cloud.saveSession({ access_token: "old_token_aaaaaaaaaaaaaa", expires_in: 3600, user: { id: "usr-a", email: "first@example.com" } });
+const failedReady = await otpMock.Cloud.ready();
+ok("magic-link: failed redirect clears prior cached session and flags redirectFailed",
+  failedReady.redirectFailed === true && !failedReady.user && otpMock.Cloud.session() === null);
+
+const implicitMock = cloudSandboxWith(
+  { supabaseUrl: "https://demo.supabase.co", supabaseAnonKey: "k" },
+  {
+    hash: "#access_token=eyJhbGciOiJIUzI1NiJ9_tok2&refresh_token=r2&expires_in=3600&token_type=bearer",
+    fetch: async (url) => {
+      if (String(url).indexOf("/auth/v1/user") !== -1) {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ id: "usr-b", email: "second@example.com", app_metadata: { provider: "email" }, user_metadata: {} }) };
+      }
+      return { ok: false, status: 404, text: async () => "{}" };
+    }
+  }
+);
+ok("magic-link: hasAuthParams detects implicit #access_token=", implicitMock.Cloud.hasAuthParams());
+const implicitReady = await implicitMock.Cloud.ready();
+ok("magic-link: ready() signs in via implicit #access_token=",
+  !!(implicitReady.user && implicitReady.user.id === "usr-b" && implicitReady.user.email === "second@example.com"));
+
 /* ---- cloud client: page rows ----------------------------------------- */
 const noSession = await cc.Cloud.savePage({ handle: "ada", onboarded: true, data: {} });
 eq("page: saving without a session fails quietly", noSession.code, "no-session");
@@ -2720,6 +2760,11 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
   ok("switch-account: sidebar profile dropdown includes Switch account action",
     sidebarWithDropdown.indexOf('data-action="switch-account"') !== -1 &&
     sidebarWithDropdown.indexOf("Switch account") !== -1);
+
+  // Email magic-link hash parser check
+  const parsedImplicit = C.parseRedirect("", "#access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9&refresh_token=ref_tok_1&expires_in=3600&token_type=bearer&type=magiclink");
+  eq("magic-link: parseRedirect reads access_token from hash", parsedImplicit.accessToken, "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9");
+  eq("magic-link: parseRedirect reads refresh_token from hash", parsedImplicit.refreshToken, "ref_tok_1");
 })();
 
 /* ---- report ----------------------------------------------------------- */
