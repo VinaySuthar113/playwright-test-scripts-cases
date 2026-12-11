@@ -2711,6 +2711,15 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
     rootHtml.indexOf('property="og:image:width" content="1080"') !== -1 &&
     rootHtml.indexOf('property="og:image:height" content="1350"') !== -1 &&
     rootHtml.indexOf("linkey-six.vercel.app") === -1);
+
+  // Multi-account switching: Google OAuth always prompts account picker and sidebar has Switch account
+  ok("switch-account: authorizeUrl passes prompt=select_account for Google OAuth",
+    C.authorizeUrl("google", "challenge-value", "state-value").indexOf("prompt=select_account") !== -1);
+  cleanInitStore.state.ui.profileMenuOpen = true;
+  const sidebarWithDropdown = adminSandboxAdmin.Pages.render("links");
+  ok("switch-account: sidebar profile dropdown includes Switch account action",
+    sidebarWithDropdown.indexOf('data-action="switch-account"') !== -1 &&
+    sidebarWithDropdown.indexOf("Switch account") !== -1);
 })();
 
 /* ---- report ----------------------------------------------------------- */
