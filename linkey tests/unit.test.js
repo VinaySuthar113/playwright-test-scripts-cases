@@ -2699,17 +2699,17 @@ ok("aiAnalyzeVisualHierarchy: provides gradient scrim overlay", thumbPlan && typ
     /body\s*\{[^}]*height:\s*auto\s*!important/.test(legalHtml) &&
     /body\s*\{[^}]*overflow-y:\s*visible\s*!important/.test(legalHtml));
 
-  // Root index.html Open Graph / Twitter share card points to static 1200x630 PNG hero for Telegram/social bots
+  // Root index.html Open Graph / Twitter share card points to static 4:5 (1080x1350) editorial hero JPG for Telegram/social bots
   const rootHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  ok("og-hero: assets/brand/og-hero.png exists and is non-empty PNG",
-    fs.existsSync(path.join(ROOT, "assets/brand/og-hero.png")) &&
-    fs.statSync(path.join(ROOT, "assets/brand/og-hero.png")).size > 10000);
-  ok("og-hero: index.html sets absolute og:image & twitter:image to linkeyapp.vercel.app/assets/brand/og-hero.png (1200x630)",
-    rootHtml.indexOf('property="og:image" content="https://linkeyapp.vercel.app/assets/brand/og-hero.png"') !== -1 &&
-    rootHtml.indexOf('name="twitter:image" content="https://linkeyapp.vercel.app/assets/brand/og-hero.png"') !== -1 &&
-    rootHtml.indexOf('property="og:image:type" content="image/png"') !== -1 &&
-    rootHtml.indexOf('property="og:image:width" content="1200"') !== -1 &&
-    rootHtml.indexOf('property="og:image:height" content="630"') !== -1 &&
+  ok("og-hero: assets/brand/og-hero.jpg exists and is non-empty JPEG",
+    fs.existsSync(path.join(ROOT, "assets/brand/og-hero.jpg")) &&
+    fs.statSync(path.join(ROOT, "assets/brand/og-hero.jpg")).size > 10000);
+  ok("og-hero: index.html sets absolute og:image & twitter:image to linkeyapp.vercel.app/assets/brand/og-hero.jpg (1080x1350)",
+    rootHtml.indexOf('property="og:image" content="https://linkeyapp.vercel.app/assets/brand/og-hero.jpg"') !== -1 &&
+    rootHtml.indexOf('name="twitter:image" content="https://linkeyapp.vercel.app/assets/brand/og-hero.jpg"') !== -1 &&
+    rootHtml.indexOf('property="og:image:type" content="image/jpeg"') !== -1 &&
+    rootHtml.indexOf('property="og:image:width" content="1080"') !== -1 &&
+    rootHtml.indexOf('property="og:image:height" content="1350"') !== -1 &&
     rootHtml.indexOf("linkey-six.vercel.app") === -1);
 })();
 
